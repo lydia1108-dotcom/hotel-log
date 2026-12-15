@@ -20,6 +20,7 @@ class _HousekeepingFormScreenState extends State<HousekeepingFormScreen> {
   int? _roomId;
   late String _task;
   late String _status;
+  late String _priority;
   bool _loading = true;
   bool _saving = false;
 
@@ -34,6 +35,7 @@ class _HousekeepingFormScreenState extends State<HousekeepingFormScreen> {
     _roomId = l?.roomId;
     _task = l?.task ?? housekeepingTasks.first;
     _status = l?.status ?? housekeepingStatuses.first;
+    _priority = l?.priority ?? 'Medium';
     _loadRooms();
   }
 
@@ -68,6 +70,7 @@ class _HousekeepingFormScreenState extends State<HousekeepingFormScreen> {
       task: _task,
       staff: _staff.text.trim(),
       status: _status,
+      priority: _priority,
       note: _note.text.trim(),
       loggedAt: widget.log?.loggedAt ?? DateTime.now(),
     );
@@ -148,6 +151,16 @@ class _HousekeepingFormScreenState extends State<HousekeepingFormScreen> {
                   .map((s) => DropdownMenuItem(value: s, child: Text(s)))
                   .toList(),
               onChanged: (v) => setState(() => _status = v!),
+            ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              value: _priority,
+              decoration: const InputDecoration(
+                  labelText: 'Priority', border: OutlineInputBorder()),
+              items: priorities
+                  .map((p) => DropdownMenuItem(value: p, child: Text(p)))
+                  .toList(),
+              onChanged: (v) => setState(() => _priority = v!),
             ),
             const SizedBox(height: 16),
             TextFormField(

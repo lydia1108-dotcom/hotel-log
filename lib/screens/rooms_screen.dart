@@ -15,6 +15,7 @@ class RoomsScreen extends StatefulWidget {
 class _RoomsScreenState extends State<RoomsScreen> {
   List<Room> _rooms = [];
   bool _loading = true;
+  String _filter = 'All';
 
   @override
   void initState() {
@@ -59,6 +60,9 @@ class _RoomsScreenState extends State<RoomsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final shown = _filter == 'All'
+        ? _rooms
+        : _rooms.where((r) => r.status == _filter).toList();
     return Scaffold(
       appBar: AppBar(title: const Text('Rooms')),
       floatingActionButton: FloatingActionButton.extended(
@@ -68,40 +72,64 @@ class _RoomsScreenState extends State<RoomsScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : _rooms.isEmpty
-              ? const EmptyState(
-                  icon: Icons.hotel,
-                  message: 'No rooms yet.\nTap "Add room" to create one.')
-              : ListView.builder(
-                  padding: const EdgeInsets.only(bottom: 88),
-                  itemCount: _rooms.length,
-                  itemBuilder: (context, i) {
-                    final r = _rooms[i];
-                    return Card(
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      child: ListTile(
-                        onTap: () => _openForm(r),
-                        leading: CircleAvatar(child: Text(r.number)),
-                        title: Text('Room ${r.number} · ${r.type}'),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Row(
-                            children: [
-                              Text('\$${r.price.toStringAsFixed(2)} / night'),
-                              const SizedBox(width: 8),
-                              StatusChip(r.status),
-                            ],
-                          ),
-                        ),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => _delete(r),
-                        ),
-                      ),
-                    );
-                  },
+          : Column(
+              children: [
+                FilterBar(
+                  options: ['All', ...roomStatuses],
+                  selected: _filter,
+                  onSelected: (v) => setState(() => _filter = v),
                 ),
+                Expanded(
+                  child: shown.isEmpty
+                      ? EmptyState(
+                          icon: Icons.hotel,
+                          message: _rooms.isEmpty
+                              ? 'No rooms yet.\nTap "Add room" to create one.'
+                              : 'No rooms with this status.')
+                      : ListView.builder(
+                          padding: const EdgeInsets.only(top: 4, bottom: 88),
+                          itemCount: shown.length,
+                          itemBuilder: (context, i) {
+                            final r = shown[i];
+                            return AppCard(
+                              margin: const EdgeInsets.symmetric(
+                                  horizontal: 12, vertical: 6),
+                              onTap: () => _openForm(r),
+                              child: Row(
+                                children: [
+                                  RoomBadge(number: r.number, type: r.type),
+                                  const SizedBox(width: 14),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text('${r.type} room',
+                                            style: const TextStyle(
+                                                fontWeight: FontWeight.w700,
+                                                fontSize: 16)),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                            '\$${r.price.toStringAsFixed(2)} / night',
+                                            style: const TextStyle(
+                                                color: Colors.grey)),
+                                        const SizedBox(height: 6),
+                                        StatusChip(r.status),
+                                      ],
+                                    ),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete_outline),
+                                    onPressed: () => _delete(r),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
     );
   }
 }

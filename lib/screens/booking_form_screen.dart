@@ -24,6 +24,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
   DateTime? _checkIn;
   DateTime? _checkOut;
   String? _dateError;
+  late String _status;
   bool _loading = true;
   bool _saving = false;
 
@@ -37,6 +38,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
     _phone = TextEditingController(text: b?.phone ?? '');
     _note = TextEditingController(text: b?.note ?? '');
     _roomId = b?.roomId;
+    _status = b?.status ?? bookingStatuses.first;
     _checkIn = b?.checkIn;
     _checkOut = b?.checkOut;
     _loadRooms();
@@ -116,6 +118,7 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
         roomId: _roomId!,
         checkIn: _checkIn!,
         checkOut: _checkOut!,
+        status: _status,
         note: _note.text.trim(),
       );
       if (_isEdit) {
@@ -217,6 +220,16 @@ class _BookingFormScreenState extends State<BookingFormScreen> {
                 child: Text(_dateError!,
                     style: TextStyle(color: Theme.of(context).colorScheme.error)),
               ),
+            const SizedBox(height: 16),
+            DropdownButtonFormField<String>(
+              value: _status,
+              decoration: const InputDecoration(
+                  labelText: 'Status', border: OutlineInputBorder()),
+              items: bookingStatuses
+                  .map((s) => DropdownMenuItem(value: s, child: Text(s)))
+                  .toList(),
+              onChanged: (v) => setState(() => _status = v!),
+            ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _note,
